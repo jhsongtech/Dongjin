@@ -65,6 +65,7 @@
                         <DataGrid
                             x:Name="DGPrint1"
                             RowHeaderWidth="0"
+                            EnableRowVirtualization="False"
                             AutoGenerateColumns="False"
                             VerticalScrollBarVisibility="Hidden"
                             CanUserAddRows="False"
@@ -117,6 +118,7 @@
                         <DataGrid
                             x:Name="DGPrint3"
                             RowHeaderWidth="0"
+                            EnableRowVirtualization="False"
                             AutoGenerateColumns="False"
                             VerticalScrollBarVisibility="Hidden"
                             CanUserAddRows="False"

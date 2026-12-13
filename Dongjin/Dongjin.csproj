@@ -8,7 +8,7 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>Dongjin</AssemblyName>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
   </PropertyGroup>
 
   <!--
@@ -24,6 +24,8 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
+    <!-- exe 안 디버그 정보에 이 PC의 폴더 경로(사용자 이름 포함)가 남지 않게 바꿔 적는다 -->
+    <PathMap>$(MSBuildProjectDirectory)=C:\src\Dongjin</PathMap>
   </PropertyGroup>
 
   <ItemGroup>
