@@ -13,7 +13,7 @@ namespace Dongjin.Windows.MenuWindow.CheckWork
 	public partial class LeftMoneyStatusWindow : Window
 	{
 		private int _departmentCode;
-		private int? _finalSumMoney;
+		private long? _finalSumMoney; // 전체 미수 합계는 21억을 넘을 수 있어 long
 
 		public LeftMoneyStatusWindow()
 		{
@@ -73,7 +73,7 @@ namespace Dongjin.Windows.MenuWindow.CheckWork
 			public int? ClientCode { get; set; }
 			public string ClientName { get; set; }
 			public int? PercentCode { get; set; }
-			public int? CurrentLeftMoney { get; set; }
+			public long? CurrentLeftMoney { get; set; }
 			public DateTime? FinalDepositDate { get; set; }
 			public DateTime? FinalTransactionDate { get; set; }
 			public string Phone { get; set; }
@@ -154,7 +154,7 @@ AND b.ID = (SELECT x.ID FROM ClientLedger AS x
 					var splited = all.Where(cl => cl.ClientCode / 1000 == i).ToList();
 					LeftMoneyStatus status = new LeftMoneyStatus();
 
-					int leftMoneyGroupByClientCode = 0;
+					long leftMoneyGroupByClientCode = 0;
 					foreach (var item in splited)
 					{
 						leftMoneyGroupByClientCode += item.CurrentLeftMoney;
@@ -168,7 +168,7 @@ AND b.ID = (SELECT x.ID FROM ClientLedger AS x
 				}
 
 				// 1~8과에 속하지 않는 거래처(코드 1000 미만, 9000 이상)도 총합에서 빠지지 않게
-				int others = all.Where(cl => cl.ClientCode / 1000 < 1 || cl.ClientCode / 1000 > 8).Sum(cl => cl.CurrentLeftMoney);
+				long others = all.Where(cl => cl.ClientCode / 1000 < 1 || cl.ClientCode / 1000 > 8).Sum(cl => (long)cl.CurrentLeftMoney);
 				if (others != 0)
 				{
 					bindingList.Add(new LeftMoneyStatus { ClientName = "기타", CurrentLeftMoney = others });

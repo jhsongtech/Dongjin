@@ -1,4 +1,4 @@
-using Dongjin.Table;
+﻿using Dongjin.Table;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -91,28 +91,35 @@ namespace Dongjin.Classes
 		}
 
 		/// <summary>
-		/// 거래처등록 화면에서 현재 미수를 직접 고쳤을 때: 가장 최근 원장 행의 미수를 바꾼다.
-		/// 원장이 하나도 없으면(신규 거래처의 기초 미수) today 날짜로 행을 만든다.
+		/// 거래처등록 화면에서 현재 미수를 직접 고쳤을 때: 고친 차이만큼을 today 날짜 행에 반영하고
+		/// 그 뒤 날짜 행들도 같이 옮긴다. (today 행이 없으면 새로 만든다)
+		/// 예전에는 가장 최근 원장 행(지난 날짜일 수도 있음)의 미수만 덮어써서
+		/// 그날 판매·환입·입금과 미수가 맞지 않게 되고, 그날 명세서의 전일미수가 틀어졌다.
 		/// </summary>
 		public static void SetLatestBalance(int clientCode, int newBalance, DateTime today)
 		{
-			ClientLedger row = GetLatestRow(clientCode);
+			today = today.Date;
+			int delta = checked(newBalance - GetLatestBalance(clientCode));
+			if (delta == 0)
+				return;
+
+			ClientLedger row = GetRow(clientCode, today);
 			if (row == null)
 			{
-				if (newBalance == 0)
-					return;
-
 				DB.Conn.Insert(new ClientLedger
 				{
 					ClientCode = clientCode,
-					TransactionDate = today.Date,
-					CurrentLeftMoney = newBalance,
+					TransactionDate = today,
+					CurrentLeftMoney = checked(GetBalanceBefore(clientCode, today) + delta),
 				});
-				return;
+			}
+			else
+			{
+				row.CurrentLeftMoney = checked(row.CurrentLeftMoney + delta);
+				DB.Conn.Update(row);
 			}
 
-			row.CurrentLeftMoney = newBalance;
-			DB.Conn.Update(row);
+			ShiftLaterRows(clientCode, today, delta);
 		}
 
 		/// <summary>최종거래일·최종입금일·최종환입일을 갱신한다. 지난 날짜를 입력해도 날짜가 뒤로 가지 않게 한다.</summary>

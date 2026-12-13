@@ -97,8 +97,9 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 					tb4.Text = "";
 			}
 
-			if (e.Key == Key.Enter && int.TryParse(tb4.Text, out _clientCode))
+			if (e.Key == Key.Enter && int.TryParse(tb4.Text, out int code) && code > 0)
 			{
+				_clientCode = code;
 				NextSession();
 			}
 		}
@@ -109,14 +110,23 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 			_origLeftMoney = _origTodaySell = _origTodayDeposit = _origTodayRefund = 0;
 			_origFinalTransactionDate = _origFinalDepositDate = _origFinalRefundDate = DateTime.MinValue;
 
+			// 창을 연 채 자정이 지나도 당일분이 오늘 날짜로 들어가게 조회할 때마다 날짜를 새로 잡는다
+			SetDate();
+
 			Client client = conn.Find<Client>(_clientCode);
 
 			if (client == null)
 			{
+				// 앞에서 조회한 다른 거래처의 상호·미수 등이 남아 새 거래처로 저장되지 않게 비운다
+				foreach (TextBox tb in textBoxes)
+					tb.Text = "";
+				UpdateCommanding = false;
 				isOnDBByCode = false;
 				tbDetail1.Focus();
 				return;
 			}
+
+			UpdateCommanding = false;
 
 			isOnDBByCode = true;
 
@@ -187,6 +197,14 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 				date = original;
 				return true;
 			}
+
+			// 한 자리 입력 보정: 연도 "6" → "26" (예전에는 2006년이 되었다), 월·일 "3" → "03"
+			if (yy.Text.Length == 1)
+				DateInput.FillYear(yy);
+			if (mm.Text.Length == 1)
+				DateInput.FillMonth(mm);
+			if (dd.Text.Length == 1)
+				DateInput.FillDay(dd);
 
 			return DateInput.TryMake(yy.Text, mm.Text, dd.Text, out date);
 		}
@@ -435,11 +453,8 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 			}
 			else if (e.Key == Key.Escape)
 			{
-				foreach (TextBox tb in textBoxes)
-					tb.Text = "";
-				tbcmd.Text = "";
-				tb4.Text = "";
-				tb4.Focus();
+				// 예전에는 수정 중 상태(UpdateCommanding)가 남아 다음 신규 등록이 막혔다
+				ClearForm();
 			}
 		}
 

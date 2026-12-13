@@ -166,6 +166,10 @@ namespace Dongjin.Windows.LoginWindow
 
 		private void Login()
 		{
+			// 비밀번호 수정 중이었다면 취소
+			passwordStep = 0;
+			previousPassword = newPassword = "";
+
 			try
 			{
 				OpenConnection(passwordBox1.Password);
@@ -198,43 +202,95 @@ namespace Dongjin.Windows.LoginWindow
 			return "'" + value.Replace("'", "''") + "'";
 		}
 
-		bool passwordValidCheck = false;
+		// 비밀번호 수정 단계: 0 = 지금 비밀번호 확인 전, 1 = 새 비밀번호 입력, 2 = 새 비밀번호 한 번 더 입력
+		int passwordStep = 0;
 		string previousPassword = "";
+		string newPassword = "";
+
+		private void FocusPasswordBox()
+		{
+			passwordBox1.Clear();
+			RenderInitialize();
+			index = 0;
+			controls[index].Focusable = true;
+			controls[index].Focus();
+		}
+
+		/// <summary>
+		/// 예전에는 새 비밀번호를 한 번만 받아 바로 바꿔서, 오타가 나면 DB를 다시 열 수 없었다.
+		/// 이제 두 번 입력해 같을 때만 바꾸고, 바꾼 뒤 새 비밀번호로 다시 열어 확인한다.
+		/// </summary>
 		private void UpdatePassword()
 		{
-			try
+			if (passwordStep == 0)
 			{
-				if (passwordValidCheck == false)
+				try
 				{
 					OpenConnection(passwordBox1.Password);
-
-					passwordValidCheck = true;
-					previousPassword = passwordBox1.Password;
-					MessageBox.Show("비밀번호가 확인되었습니다. 수정할 비밀번호를 입력 후 다시 진행해 주십시오.", "로그인 확인", MessageBoxButton.OK, MessageBoxImage.Information);
-					passwordBox1.Clear();
-
-					RenderInitialize();
-					index = 0;
-					controls[index].Focusable = true;
-					controls[index].Focus();
 				}
-				else
+				catch (SQLiteException ex)
 				{
-					OpenConnection(previousPassword);
-					// 새 SQLCipher는 rekey 결과로 "ok" 한 줄을 돌려주므로 Execute가 아닌 ExecuteScalar로 실행
-					DB.Conn.ExecuteScalar<string>($"PRAGMA rekey = {QuoteSqlString(passwordBox1.Password)};");
-					DB.Conn.CreateTable<TEST>();
-
-					passwordValidCheck = false;
-					MessageBox.Show("비밀번호 수정 완료", "비밀번호 수정 완료", MessageBoxButton.OK, MessageBoxImage.Information);
+					DB.Conn?.Close();
+					Console.WriteLine(ex);
+					MessageBox.Show("비밀번호가 잘못되었습니다.", "로그인 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+					return;
 				}
+
+				previousPassword = passwordBox1.Password;
+				passwordStep = 1;
+				MessageBox.Show("비밀번호가 확인되었습니다. 새 비밀번호를 입력 후 [비밀번호 수정]을 다시 누르세요.", "비밀번호 수정", MessageBoxButton.OK, MessageBoxImage.Information);
+				FocusPasswordBox();
+				return;
+			}
+
+			if (passwordStep == 1)
+			{
+				if (passwordBox1.Password.Length == 0)
+				{
+					MessageBox.Show("새 비밀번호를 입력하세요.", "비밀번호 수정", MessageBoxButton.OK, MessageBoxImage.Warning);
+					FocusPasswordBox();
+					return;
+				}
+
+				newPassword = passwordBox1.Password;
+				passwordStep = 2;
+				MessageBox.Show("확인을 위해 새 비밀번호를 한 번 더 입력 후 [비밀번호 수정]을 다시 누르세요.", "비밀번호 수정", MessageBoxButton.OK, MessageBoxImage.Information);
+				FocusPasswordBox();
+				return;
+			}
+
+			// passwordStep == 2
+			if (passwordBox1.Password != newPassword)
+			{
+				passwordStep = 1;
+				newPassword = "";
+				MessageBox.Show("두 번 입력한 새 비밀번호가 다릅니다. 새 비밀번호를 다시 입력하세요.", "비밀번호 수정", MessageBoxButton.OK, MessageBoxImage.Warning);
+				FocusPasswordBox();
+				return;
+			}
+
+			try
+			{
+				OpenConnection(previousPassword);
+				// 새 SQLCipher는 rekey 결과로 "ok" 한 줄을 돌려주므로 Execute가 아닌 ExecuteScalar로 실행
+				DB.Conn.ExecuteScalar<string>($"PRAGMA rekey = {QuoteSqlString(newPassword)};");
+
+				// 정말 바뀌었는지 새 비밀번호로 다시 열어 본다
+				OpenConnection(newPassword);
+				DB.Conn.Close();
+
+				MessageBox.Show("비밀번호가 바뀌었습니다. 새 비밀번호로 로그인하세요.", "비밀번호 수정 완료", MessageBoxButton.OK, MessageBoxImage.Information);
 			}
 			catch (SQLiteException ex)
 			{
-				DB.Conn.Close();
+				DB.Conn?.Close();
 				Console.WriteLine(ex);
-				MessageBox.Show("비밀번호가 잘못되었습니다.", "로그인 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+				MessageBox.Show("비밀번호를 바꾸지 못했습니다. 이전 비밀번호로 로그인해 보세요.", "비밀번호 수정 오류", MessageBoxButton.OK, MessageBoxImage.Error);
 			}
+
+			passwordStep = 0;
+			previousPassword = newPassword = "";
+			FocusPasswordBox();
 		}
 	}
 }

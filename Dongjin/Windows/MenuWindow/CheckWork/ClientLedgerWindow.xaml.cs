@@ -133,7 +133,12 @@ namespace Dongjin.Windows.MenuWindow.CheckWork
 				}
 
 				if (!IsOnDBByClientCode(_clientCode))
+				{
+					// 예전에는 아무 반응이 없어 왜 조회가 안 되는지 알 수 없었다
+					MessageBox.Show("거래처 DB에 등록되어 있지 않은 거래처코드입니다.", "거래처 없음", MessageBoxButton.OK, MessageBoxImage.Warning);
+					ClientCodeTB.Text = "";
 					return;
+				}
 
 				try
 				{
@@ -172,6 +177,14 @@ namespace Dongjin.Windows.MenuWindow.CheckWork
 
 					DG.ItemsSource = null;
 					DG.ItemsSource = _clientLedgerData;
+
+					// 이번 달 거래가 없으면 표가 비어 현재 미수를 알 수 없었다
+					if (_clientLedgerData.Count == 0)
+					{
+						int balance = LedgerService.GetBalanceAsOf(_clientCode, _targetDateTime);
+						MessageBox.Show($"{_MonthFirstDateTime:yy/MM/dd} ~ {_targetDateTime:yy/MM/dd} 기간에 거래가 없습니다.\n이 날짜 기준 미수: {balance:#,0}원",
+							"거래 없음", MessageBoxButton.OK, MessageBoxImage.Information);
+					}
 
 					ProgressTB.Focus();
 				}

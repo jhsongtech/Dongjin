@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Dongjin.Windows.MenuWindow.BaseWork
@@ -246,7 +247,7 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 		/// <summary>재고총액 = 재고량 × 사입단가. int 범위를 넘으면 경고 (예전에는 음수로 넘어갔다)</summary>
 		private void UpdateTotalDepositMoney()
 		{
-			int.TryParse(tbDetail3.Text, out int leftAmount);
+			int.TryParse(tbDetail3.Text.Replace(",", ""), out int leftAmount);
 			int.TryParse(tbDetail4.Text.Replace(",", ""), out int buyingPrice);
 
 			long total = (long)leftAmount * buyingPrice;
@@ -349,6 +350,15 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 				}
 				else if (TBCmdOn.Text == "D" || TBCmdOn.Text == "d") // 삭제
 				{
+					// 예전에는 확인 없이 바로 지워졌다
+					var check = MessageBox.Show($"제품 {tb6.Text} ({tbDetail1.Text}) 을(를) 삭제할까요?\n되돌릴 수 없습니다.",
+						"제품 삭제", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+					if (check != MessageBoxResult.Yes)
+					{
+						TBCmdOn.Text = "";
+						return;
+					}
+
 					DeleteProductDB(tb6.Text);
 					TBCmdOn.Text = "";
 					EraseDetail();
@@ -358,7 +368,11 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 				}
 				else // 계속
 				{
-					SaveProductDB();
+					if (!SaveProductDB())
+					{
+						TBCmdOn.Text = "";
+						return;
+					}
 					EraseDetail();
 					TBCmdOn.Text = "";
 					SPOnTheProduct.Visibility = Visibility.Hidden;
@@ -385,35 +399,38 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 
 		}
 
-		private void SaveProductDB()
+		/// <summary>
+		/// 제품 저장. 숫자 칸에 숫자가 아닌 값("12000원" 등)이 있으면 저장하지 않고 알린다.
+		/// 예전에는 잘못된 값이 조용히 0으로 저장되었다.
+		/// </summary>
+		private bool SaveProductDB()
 		{
+			if (!TryReadNumber(tbDetail2, out int price) ||
+				!TryReadNumber(tbDetail3, out int leftAmount) ||
+				!TryReadNumber(tbDetail4, out int buyingPrice))
+			{
+				MessageBox.Show("단가·재고량·사입단가에는 숫자만 입력하세요.", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+				return false;
+			}
+
+			long total = (long)leftAmount * buyingPrice;
+			if (total > int.MaxValue || total < int.MinValue)
+			{
+				MessageBox.Show("재고총액이 너무 큽니다. 재고량과 사입단가를 확인하세요.", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+				return false;
+			}
+
 			try
 			{
 				Product product = new Product();
-				int target;
-
 				product.ProductCode = tb6.Text;
-				if (int.TryParse(tb4.Text, out target))
-				{
-					product.BrandCode = target;
-				}
+				if (int.TryParse(tb4.Text, out int brandCode))
+					product.BrandCode = brandCode;
 				product.ProductName = tbDetail1.Text;
-				if (int.TryParse(tbDetail2.Text.Replace(",", ""), out target))
-				{
-					product.Price = target;
-				}
-				if (int.TryParse(tbDetail3.Text, out target))
-				{
-					product.LeftAmount = target;
-				}
-				if (int.TryParse(tbDetail4.Text.Replace(",", ""), out target))
-				{
-					product.BuyingPrice = target;
-				}
-				if (int.TryParse(tbDetail5.Text.Replace(",", ""), out target))
-				{
-					product.TotalDepositMoney = target;
-				}
+				product.Price = price;
+				product.LeftAmount = leftAmount;
+				product.BuyingPrice = buyingPrice;
+				product.TotalDepositMoney = (int)total;
 
 				DB.Conn.CreateTable<Product>();
 				var targetProduct = DB.Conn.Find<Product>(product.ProductCode);
@@ -421,12 +438,26 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 					DB.Conn.Insert(product);
 				else
 					DB.Conn.Update(product);
+				return true;
 			}
 			catch (Exception ex)
 			{
 				MessageBox.Show("데이터베이스 저장에 오류가 발생하였습니다", "DB 오류", MessageBoxButton.OK, MessageBoxImage.Error);
 				Debug.WriteLine(ex.ToString());
+				return false;
 			}
+		}
+
+		/// <summary>"1,500" 같은 숫자 칸 읽기. 빈 칸은 0.</summary>
+		private static bool TryReadNumber(TextBox tb, out int value)
+		{
+			string text = tb.Text.Replace(",", "").Trim();
+			if (text == "")
+			{
+				value = 0;
+				return true;
+			}
+			return int.TryParse(text, out value);
 		}
 
 		private void EraseDetail()
@@ -484,7 +515,11 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 				}
 				else // 계속
 				{
-					SaveProductDB();
+					if (!SaveProductDB())
+					{
+						TBCmdOff.Text = "";
+						return;
+					}
 					EraseDetail();
 					TBCmdOff.Text = "";
 					SPOffTheProduct.Visibility = Visibility.Hidden;

@@ -45,12 +45,9 @@ namespace Dongjin.Controls
 		{
 			try
 			{
-				DB.Conn.CreateTable<ClientLedger>();
-				var _lastClientLedger = DB.Conn.Table<ClientLedger>().ToList().Where(cl => cl.ClientCode == clientCode)
-					.OrderByDescending(cl => cl.TransactionDate).FirstOrDefault();
-
-				if (_lastClientLedger != null)
-					return _lastClientLedger.CurrentLeftMoney;
+				// 거래처 화면·전표 화면과 같은 기준(가장 최근 원장 행)으로 구한다
+				// 예전에는 원장 전체를 거래처마다 읽고, 같은 날 행이 둘이면 다른 행을 골랐다
+				return LedgerService.GetLatestBalance(clientCode);
 
 			}
 			catch (Exception)

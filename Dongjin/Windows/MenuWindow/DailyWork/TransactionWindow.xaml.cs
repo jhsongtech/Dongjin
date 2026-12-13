@@ -393,6 +393,7 @@ namespace Dongjin.Windows.MenuWindow.DailyWork
 			{
 				Debug.WriteLine(ex.ToString());
 				MessageBox.Show("월집계를 불러오는데 실패하였습니다.", "DB 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+				Bubble.bubble = true; // Enter로 닫은 키가 다시 처리되어 오류창이 반복되던 문제
 			}
 		}
 
@@ -454,6 +455,7 @@ namespace Dongjin.Windows.MenuWindow.DailyWork
 				{
 					Debug.WriteLine(ex.ToString());
 					MessageBox.Show("거래처 DB에서 오류가 발생했습니다.", "DB 오류", MessageBoxButton.OK, MessageBoxImage.Error);
+					Bubble.bubble = true; // Enter로 닫은 키가 다시 처리되어 오류창이 반복되던 문제
 					return false;
 				}
 			}
@@ -902,13 +904,34 @@ AND c.ClientCode = ?;
 
 				DB.Conn.RunInTransaction(() =>
 				{
-					Document existing = GetDocuments(onlyThisChoice: true).FirstOrDefault(t =>
+					List<Document> sameProduct = GetDocuments(onlyThisChoice: true).Where(t =>
 						t.ProductCode == productObject.ProductCode &&
 						t.AppendOption0 == option0 &&
 						t.AppendOption1 == option1 &&
-						t.AppendOption2 == option2 &&
+						t.AppendOption2 == option2).ToList();
+
+					Document existing = sameProduct.FirstOrDefault(t =>
 						t.Price == (long)productObject.Price * t.ProductCount &&
 						t.DiscountPrice == (long)unitDiscountPrice * t.ProductCount);
+
+					// 취소(음수 수량)인데 그 사이 정가나 할인율이 바뀌어 같은 단가 줄이 없으면
+					// 원래 입력한 줄을 찾아 그 줄의 단가로 뺀다.
+					// 예전에는 새 단가로 따로 줄이 생겨 수량은 0인데 금액이 남았다 (10,000×10 입력 후 정가 11,000에서 -10 → 판매 -6,000)
+					if (existing == null && productCount < 0)
+					{
+						Document original = sameProduct
+							.Where(t => t.ProductCount > 0)
+							.OrderByDescending(t => t.ProductCount >= -productCount)
+							.ThenByDescending(t => t.ID)
+							.FirstOrDefault();
+
+						if (original != null)
+						{
+							existing = original;
+							addPrice = checked(original.Price / original.ProductCount * productCount);
+							addDiscountPrice = checked(original.DiscountPrice / original.ProductCount * productCount);
+						}
+					}
 
 					if (existing == null)
 					{

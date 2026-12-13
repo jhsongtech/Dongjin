@@ -31,133 +31,133 @@
                 >
                 <Section>
                     <BlockUIContainer>
-                        <DataGrid
-                            Width="600"
-                            x:Name="DGPrint"
-                            RowHeaderWidth="0"
-                            AutoGenerateColumns="False"
-                            VerticalScrollBarVisibility="Hidden"
-                            CanUserAddRows="False"
-                            GridLinesVisibility="None"
-                            IsHitTestVisible="False"
-                            Style="{StaticResource PrintDataGrid}"
-                            Margin="10 0 10 0"
-                            HorizontalAlignment="Center"
-                            >
+                        <!-- 인쇄할 내용 전체: PagedPrint가 이 패널을 쪽 단위로 나눈다 -->
+                        <StackPanel x:Name="SPcontents" Background="White">
+                            <DataGrid
+                                Width="600"
+                                x:Name="DGPrint"
+                                EnableRowVirtualization="False"
+                                RowHeaderWidth="0"
+                                AutoGenerateColumns="False"
+                                VerticalScrollBarVisibility="Hidden"
+                                CanUserAddRows="False"
+                                GridLinesVisibility="None"
+                                IsHitTestVisible="False"
+                                Style="{StaticResource PrintDataGrid}"
+                                Margin="10 0 10 0"
+                                HorizontalAlignment="Center"
+                                >
 
-                            <DataGrid.CellStyle>
-                                <Style TargetType="{x:Type DataGridCell}" BasedOn="{StaticResource PrintDataGridCell}"/>
-                            </DataGrid.CellStyle>
+                                <DataGrid.CellStyle>
+                                    <Style TargetType="{x:Type DataGridCell}" BasedOn="{StaticResource PrintDataGridCell}"/>
+                                </DataGrid.CellStyle>
 
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="처리일자" HeaderStyle="{StaticResource PrintDataGridColumnHeaderCenter}" Binding="{Binding TransactionDate, StringFormat=yy/MM/dd}" IsReadOnly="True" Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style BasedOn="{StaticResource CellCenterAlign}"/>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="전일 미수" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding PrevLeftMoney, StringFormat=\{0:N0\}}" IsReadOnly="True" Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style BasedOn="{StaticResource CellRightAlign}"/>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="금일 판매" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding TodaySellMoney,  StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style BasedOn="{StaticResource CellRightAlign}"/>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="금일 환입" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding TodayRefundMoney, StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style BasedOn="{StaticResource CellRightAlign}"/>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="금일 입금" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding TodayDepositMoney, StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style BasedOn="{StaticResource CellRightAlign}"/>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="현재 미수" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding CurrentLeftMoney, StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style BasedOn="{StaticResource CellRightAlign}"/>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </BlockUIContainer>
-
-                    <BlockUIContainer>
-                        <Border
-                            Margin="0 10 0 10"
-                            BorderBrush="Black"
-                            BorderThickness="0.5"
-                            Width="600"
-                            />
-                    </BlockUIContainer>
-                    
-                    <BlockUIContainer>
-                        <Grid
-                            Height="30"
-                            Margin="10 0 10 0"
-                            HorizontalAlignment="Center"
-                            Width="600"
-                            >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="처리일자" HeaderStyle="{StaticResource PrintDataGridColumnHeaderCenter}" Binding="{Binding TransactionDate, StringFormat=yy/MM/dd}" IsReadOnly="True" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style BasedOn="{StaticResource CellCenterAlign}"/>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="전일 미수" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding PrevLeftMoney, StringFormat=\{0:N0\}}" IsReadOnly="True" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style BasedOn="{StaticResource CellRightAlign}"/>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="금일 판매" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding TodaySellMoney,  StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style BasedOn="{StaticResource CellRightAlign}"/>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="금일 환입" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding TodayRefundMoney, StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style BasedOn="{StaticResource CellRightAlign}"/>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="금일 입금" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding TodayDepositMoney, StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style BasedOn="{StaticResource CellRightAlign}"/>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="현재 미수" HeaderStyle="{StaticResource PrintDataGridColumnHeaderRight}" Binding="{Binding CurrentLeftMoney, StringFormat=\{0:N0\}}" IsReadOnly="False" Width="*">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style BasedOn="{StaticResource CellRightAlign}"/>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
 
                             <Border
-                                BorderThickness="1"
+                                Margin="0 10 0 10"
                                 BorderBrush="Black"
-                                Grid.ColumnSpan="6"
+                                BorderThickness="0.5"
+                                Width="600"
                                 />
-                            
-                            <Label
-                                Grid.Column="0"
+
+                            <Grid
+                                Height="30"
+                                Margin="10 0 10 0"
                                 HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Content="&lt;합 계>"
-                                Foreground="Black"
-                                FontSize="10"
-                                Margin="0 0 0 0"
-                                />
+                                Width="600"
+                                >
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                            <Label
-                                Grid.Column="2"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                x:Name="SumSellLB"
-                                Content="0"
-                                Foreground="Black"
-                                FontSize="10"
-                                Padding="0 0 3 0"
-                                />      
+                                <Border
+                                    BorderThickness="1"
+                                    BorderBrush="Black"
+                                    Grid.ColumnSpan="6"
+                                    />
+                            
+                                <Label
+                                    Grid.Column="0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Content="&lt;합 계>"
+                                    Foreground="Black"
+                                    FontSize="10"
+                                    Margin="0 0 0 0"
+                                    />
 
-                            <Label
-                                Grid.Column="3"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                x:Name="SumRefundLB"
-                                Content="0"
-                                Foreground="Black"
-                                FontSize="10"
-                                Padding="0 0 3 0"
-                                />
+                                <Label
+                                    Grid.Column="2"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    x:Name="SumSellLB"
+                                    Content="0"
+                                    Foreground="Black"
+                                    FontSize="10"
+                                    Padding="0 0 3 0"
+                                    />      
 
-                            <Label
-                                Grid.Column="4"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                x:Name="SumDepositLB"
-                                Content="0"
-                                Foreground="Black"
-                                FontSize="10"
-                                Padding="0 0 3 0"
-                                />
-                        </Grid>
+                                <Label
+                                    Grid.Column="3"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    x:Name="SumRefundLB"
+                                    Content="0"
+                                    Foreground="Black"
+                                    FontSize="10"
+                                    Padding="0 0 3 0"
+                                    />
+
+                                <Label
+                                    Grid.Column="4"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    x:Name="SumDepositLB"
+                                    Content="0"
+                                    Foreground="Black"
+                                    FontSize="10"
+                                    Padding="0 0 3 0"
+                                    />
+                            </Grid>
+                        </StackPanel>
                     </BlockUIContainer>
                 </Section>
             </FlowDocument>

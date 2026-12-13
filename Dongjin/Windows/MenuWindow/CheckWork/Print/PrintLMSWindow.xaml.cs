@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Dongjin.Classes;
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -21,26 +23,16 @@ namespace Dongjin.Windows.MenuWindow.CheckWork.Print
         {
             InitializeComponent();
 
-            DGPrint.ItemsSource = DG.Items;
+            // 원래 화면 표와 연결하지 않고 지금 내용을 복사한다.
+            // 예전에는 미리보기를 연 채 다른 과를 조회하면 인쇄물 내용이 바뀌었다.
+            DGPrint.ItemsSource = DG.Items.Cast<object>().ToList();
         }
 
         private void BtnPrint_Click(object sender, RoutedEventArgs e)
         {
-            PrintDialog pd = new PrintDialog();
-            FlowDocument fd = FDSV.Document;
-
-            if (pd.ShowDialog() == true)
-            {
-                fd.PageHeight = pd.PrintableAreaHeight;
-                fd.PageWidth = pd.PrintableAreaWidth;
-                fd.PagePadding = new Thickness(50);
-                fd.ColumnGap = 0;
-                fd.ColumnWidth = pd.PrintableAreaWidth;
-
-                IDocumentPaginatorSource dps = fd;
-                pd.PrintDocument(dps.DocumentPaginator, "flow doc");
-                this.Close();
-            }
+            // 한 쪽을 넘는 표도 줄 단위로 나눠 모두 인쇄한다 (예전에는 첫 쪽 아래가 잘려 빠졌다)
+            PagedPrint.Print(SPcontents, "미수금현황");
+            this.Close();
         }
     }
 }

@@ -329,10 +329,10 @@ FROM ClientLedger AS a, Client AS b
 WHERE a.ClientCode = b.ClientCode AND a.TransactionDate = ?
 ;", _dateTime).OrderBy(t => t.ClientCode);
 
-				int sumSell = 0;
-				int sumRefund = 0;
-				int sumDeposit = 0;
-				int sumCurrentLeftMoney = 0;
+				long sumSell = 0;
+				long sumRefund = 0;
+				long sumDeposit = 0;
+				long sumCurrentLeftMoney = 0;
 
 				foreach(DatagridClass datagridClass in datagridData)
 				{
@@ -354,19 +354,20 @@ WHERE a.ClientCode = b.ClientCode AND a.TransactionDate = ?
 			}
 		}
 
+		// 합계는 21억 원을 넘을 수 있어 long (예전에는 int라 음수로 넘어갔다)
 		class Money
 		{
 			public int Department { get; set; }
-			public int SellMoney { get; set; }
-			public int RefundMoney { get; set; }
-			public int DepositMoney { get; set; }
+			public long SellMoney { get; set; }
+			public long RefundMoney { get; set; }
+			public long DepositMoney { get; set; }
 		}
 
 		class Count
 		{
 			public int Department { get; set; }
-			public int SellCount { get; set; }
-			public int RefundCount { get; set; }
+			public long SellCount { get; set; }
+			public long RefundCount { get; set; }
 		}
 
 		private void ShowGrid()
@@ -403,11 +404,11 @@ WHERE TransactionDate = ?
 GROUP BY ClientCode / 1000;
 ", _dateTime);
 
-				int sumSellMoney = 0;
-				int sumRefundMoney = 0;
-				int sumDepositMoney = 0;
-				int sumSellCount = 0;
-				int sumRefundCount = 0;
+				long sumSellMoney = 0;
+				long sumRefundMoney = 0;
+				long sumDepositMoney = 0;
+				long sumSellCount = 0;
+				long sumRefundCount = 0;
 
 				foreach (Money money in todayMoney)
 				{
@@ -476,11 +477,11 @@ WHERE TransactionDate >= ? AND TransactionDate <= ?
 GROUP BY ClientCode / 1000;
 ", monthStart, _dateTime);
 
-				int sumSellMoney = 0;
-				int sumRefundMoney = 0;
-				int sumDepositMoney = 0;
-				int sumSellCount = 0;
-				int sumRefundCount = 0;
+				long sumSellMoney = 0;
+				long sumRefundMoney = 0;
+				long sumDepositMoney = 0;
+				long sumSellCount = 0;
+				long sumRefundCount = 0;
 
 				foreach (Money money in monthMoney)
 				{

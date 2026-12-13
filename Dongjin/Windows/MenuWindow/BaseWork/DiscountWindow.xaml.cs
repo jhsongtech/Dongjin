@@ -150,10 +150,15 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 		{
 			try
 			{
-				int y = e.Row.GetIndex();
+				// Esc로 편집을 취소했으면 저장하지 않는다
+				if (e.EditAction == DataGridEditAction.Cancel)
+					return;
+
 				int x = e.Column.DisplayIndex;
 
-				Discount updatedDiscount = _discounts[y];
+				// 머리글을 눌러 정렬하면 화면 순서와 목록 순서가 달라지므로 행에 붙은 객체를 직접 쓴다
+				if (e.Row.Item is not Discount updatedDiscount)
+					return;
 				switch (x)
 				{
 					case 0:

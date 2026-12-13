@@ -173,6 +173,9 @@ namespace Dongjin.Windows.MenuWindow.BaseWork
 				}
 				else
 				{
+					// 사입률은 이 화면에서 고치지 않으므로 기존 값을 그대로 둔다
+					// (예전에는 새 객체의 기본값 100%로 덮어써서 사입률이 초기화되었다)
+					brand.BuyingPercent = targetBrand.BuyingPercent;
 					UpdateAllDiscount(brand);
 					_conn.Update(brand);
 				}
