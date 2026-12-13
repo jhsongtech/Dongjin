@@ -404,8 +404,10 @@
         </DataGrid>
         
         
+        <!-- 합계줄: 칸 경계가 위 표와 같도록 표와 같은 좌우 여백(10) -->
         <Grid
             Grid.Row="6"
+            Margin="10 0 10 0"
             >
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="4*"/>
@@ -439,6 +441,9 @@
             <TextBox
                 x:Name="TotalCountTB"
                 Text="0"
+                HorizontalAlignment="Right"
+                HorizontalContentAlignment="Right"
+                Margin="0 0 0 0"
                 Grid.Column="2"
                 Focusable="False"
                 />
@@ -446,6 +451,9 @@
             <TextBox
                 x:Name="TotalDiscountPriceTB"
                 Text="0"
+                HorizontalAlignment="Right"
+                HorizontalContentAlignment="Right"
+                Margin="0 0 0 0"
                 Grid.Column="3"
                 Focusable="False"
                 />
@@ -453,14 +461,18 @@
             <TextBox
                 x:Name="TotalPriceTB"
                 Text="0"
+                HorizontalAlignment="Right"
+                HorizontalContentAlignment="Right"
+                Margin="0 0 0 0"
                 Grid.Column="4"
                 Focusable="False"
                 />
 
+            <!-- 세로선: 위 표의 제품명 칸 경계와 같은 위치 -->
             <Border 
                 BorderThickness="0 0 2 0"
                 BorderBrush="White"
-                Margin="10 0 10 0">
+                Margin="0 0 -1 0">
                 <Grid.Column>0</Grid.Column>
                 <Grid.ColumnSpan>2</Grid.ColumnSpan>
             </Border>
